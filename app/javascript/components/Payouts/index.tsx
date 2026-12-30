@@ -166,6 +166,13 @@ type CurrentPayoutsDataWithUserNotPayable = {
   stripe_connect_routing_active: boolean;
 };
 
+export type PayoutIssue = {
+  state: "failed" | "returned";
+  created_on: string;
+  category: "bank_details" | "verification" | "temporary" | "below_minimum" | "support" | "unknown";
+  payout_details_updated: boolean;
+};
+
 type CurrentPayoutStatus = "paused" | "payable" | "processing" | "completed";
 type PayoutType = "standard" | "instant";
 
@@ -253,6 +260,7 @@ export type PayoutsProps = {
   payouts_status: "paused" | "payable";
   payouts_paused_by: "stripe" | "admin" | "system" | "user" | null;
   automatic_payout_hold: AutomaticPayoutHold | null;
+  latest_payout_issue?: PayoutIssue | null;
   payouts_paused_by_user: boolean;
   past_payout_period_data: PayoutPeriodData[];
   instant_payout: {

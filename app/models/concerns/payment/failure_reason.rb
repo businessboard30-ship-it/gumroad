@@ -488,6 +488,32 @@ module Payment::FailureReason
   }
   private_constant :STRIPE_FAILURE_SOLUTIONS
 
+  # Coarse groups for the seller-facing Payouts page. Anything unlisted is :unknown,
+  # so a new processor code never reaches the seller as text.
+  ISSUE_CATEGORIES = {
+    bank_details: %w[account_closed account_frozen bank_account_not_found_at_stripe bank_account_restricted
+                     could_not_process debit_card_limit destination_currency_mismatch expired_card
+                     incorrect_account_holder_address incorrect_account_holder_name invalid_account_number
+                     invalid_card invalid_currency lost_or_stolen_card no_account refer_to_card_issuer
+                     unsupported_card],
+    verification: [STRIPE_INTERVENTION_REQUIRED, CANNOT_PAY],
+    temporary: REQUEUEABLE_REASONS,
+    below_minimum: [BELOW_STRIPE_PAYOUT_MINIMUM],
+    support: [ABOVE_STRIPE_PAYOUT_MAXIMUM, CURRENCY_MISMATCH, *UNACCOUNTED_MONEY_REASONS, *INTERNAL_RECONCILIATION_REASONS],
+  }.freeze
+
+  def issue_category
+    ISSUE_CATEGORIES.find { |_, reasons| reasons.include?(failure_reason) }&.first || :unknown
+  end
+
+  # True when add_payment_failure_reason_comment already explains this failure on the page.
+  def failure_explained_by_payout_note?
+    return false unless failed?
+
+    explained_paypal_failure? ||
+      (processor == PayoutProcessorType::STRIPE && STRIPE_FAILURE_SOLUTIONS.key?(failure_reason))
+  end
+
   private
     def add_payment_failure_reason_comment
       return unless failure_reason.present?

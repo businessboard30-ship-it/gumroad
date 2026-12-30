@@ -30,6 +30,24 @@ class PayoutsPresenter
     end
   end
 
+  # The newest payout, when it failed or was returned and nothing else on the page says so.
+  # Returns no amounts, bank details or raw processor codes.
+  def latest_payout_issue
+    return if seller.suspended?
+
+    payment = seller.payments.displayable.order(:created_at, :id).last
+    return unless payment && (payment.failed? || payment.returned?)
+    return if payment.retired_account_drain || payment.failure_explained_by_payout_note?
+
+    bank = seller.active_bank_account
+    {
+      state: payment.state,
+      created_on: payment.created_at.to_fs(:formatted_date_full_month),
+      category: payment.issue_category,
+      payout_details_updated: payment.bank_account_id.present? && bank.present? && bank.id != payment.bank_account_id,
+    }
+  end
+
   def past_payout_period_data
     past_payouts.map { payout_period_data(seller, _1) }
   end
