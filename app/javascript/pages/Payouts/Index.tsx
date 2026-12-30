@@ -22,6 +22,7 @@ import {
 } from "$app/components/Payouts";
 import { AutomaticPayoutHoldNotice } from "$app/components/Payouts/AutomaticPayoutHoldNotice";
 import { ExportPayoutsPopover } from "$app/components/Payouts/ExportPayoutsPopover";
+import { PayoutIssueNotice } from "$app/components/Payouts/PayoutIssueNotice";
 import { showAlert } from "$app/components/server-components/Alert";
 import { Alert } from "$app/components/ui/Alert";
 import { Card, CardContent } from "$app/components/ui/Card";
@@ -538,6 +539,7 @@ export default function PayoutsIndex() {
     payouts_status,
     payouts_paused_by,
     automatic_payout_hold,
+    latest_payout_issue,
     payouts_paused_by_user,
     instant_payout,
     show_instant_payouts_notice,
@@ -846,6 +848,13 @@ export default function PayoutsIndex() {
               </div>
             </div>
           </Alert>
+        ) : null}
+        {latest_payout_issue ? (
+          <PayoutIssueNotice
+            issue={latest_payout_issue}
+            paused={payouts_status === "paused"}
+            canOpenSettings={canOpenSettings}
+          />
         ) : null}
         {payouts_status === "paused" ? (
           <Alert variant="warning" role="status">
